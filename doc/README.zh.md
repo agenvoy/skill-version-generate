@@ -9,12 +9,12 @@
 </p>
 
 <p align="center">
-<a href="LICENSE"><img src="https://img.shields.io/github/license/agenvoy/skill-version-generate?include_prereleases&style=for-the-badge" alt="License"></a>
+<a href="../LICENSE"><img src="https://img.shields.io/github/license/agenvoy/skill-version-generate?include_prereleases&style=for-the-badge" alt="License"></a>
 </p>
 
 ***
 
-> Claude Code 技能，產生結構化雙語 changelog，支援 SemVer 自動計算、Conventional Commits 解析與發版可追溯性
+> Agent Skill，具備淨差異 changelog、SemVer 自動升版與可追溯發版資訊
 
 ## 目錄
 
@@ -24,13 +24,13 @@
 
 ## 功能特點
 
-> `git clone https://github.com/pardnchiu/skill-version-generate ~/.claude/skills/version-generate` · [完整文件](./doc.zh.md)
+> `/version-generate` · [完整文件](./doc.zh.md)
 
-- **SemVer 自動計算** — 依 BREAKING > FEAT > PATCH 標籤優先權自動決定下一個版本號。
-- **Conventional Commits 優先** — 先解析 `feat:` / `fix:` 前綴，無前綴才退回 diff 語意分析。
-- **可追溯 changelog** — 每條變更帶 PR 編號、作者 handle、commit hash 與 GitHub compare 連結。
-- **BREAKING 強制 Migration** — 破壞性變更必附遷移指引，否則中止產出不留殘缺文件。
-- **主索引自動維護** — 同步更新 `.doc/version-generate/CHANGELOG.md`，新版本 prepend 至最前並附摘要統計。
+- **淨差異即條目** — 條目只來自上個 tag 到 HEAD 的淨 diff，區間內新增又刪除、改出去又改回的變更一律不列。
+- **SemVer 自動升版** — 依 BREAKING > FEAT > PATCH 決定新版號，基準 tag 限定已合併進遠端預設分支者。
+- **Breaking 雙重把關** — BREAKING 必須在淨 diff 中仍不相容才成立，成立後缺少 Migration 指引即中止不產出。
+- **可追溯發版資訊** — frontmatter 記錄發版者、貢獻者、co-author 與 compare 連結，每條目附 PR、作者與全部貢獻 commit hash。
+- **Pre-release 撤回合併** — 撤回尚未公開的上一版時，把內部重塑的 BREAKING 併入同 minor 發布，不產生不存在過的大版本階躍。
 
 ## 架構
 
@@ -38,10 +38,11 @@
 
 ```mermaid
 graph TB
-    A[使用者觸發 /version-generate] --> B[SKILL.md 契約]
-    B --> C[scripts/ 步驟實作]
-    C --> D[.doc/version-generate/vX.Y.Z.md]
-    C --> E[.doc/version-generate/CHANGELOG.md]
+    A[使用者呼叫 /version-generate] --> B[SKILL.md 核心契約]
+    B --> C[scripts/ 分步規則]
+    C --> D[git config / tag / diff / log]
+    D --> E[.doc/version-generate/vX.Y.Z.md]
+    D --> F[.doc/version-generate/CHANGELOG.md]
 ```
 
 ## 授權

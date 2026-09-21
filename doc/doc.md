@@ -1,180 +1,210 @@
-# skill-version-generate - Documentation
+# version-generate - Documentation
 
 > Back to [README](../README.md)
 
 ## Prerequisites
 
-- Claude Code CLI (installed locally)
-- `git` ≥ 2.23 (uses `git log` trailer syntax)
-- Initialized git repository (`.git/` present)
-- `git config user.name` and `user.email` must be set (hard requirement for releaser validation)
-- `gh` CLI (optional) — enables automatic GitHub handle population; degrades gracefully when absent or unauthenticated
+- An agent harness that loads `SKILL.md` skills and can run shell commands
+- Git (uses the `git log` `%(trailers)` format and `git ls-remote --symref`)
+- The target project must be a Git repository
+- `git config user.name` and `user.email` must be set (generation aborts otherwise)
+- `gh` CLI (optional): fills in the releaser's GitHub handle when authenticated; omitted otherwise
 
 ## Installation
 
-### Clone into the Claude Code skills directory
+`<skills-dir>` is the skill directory your harness scans.
+
+### Clone from GitHub
 
 ```bash
-git clone https://github.com/pardnchiu/skill-version-generate ~/.claude/skills/version-generate
+git clone https://github.com/agenvoy/skill-version-generate.git \
+    <skills-dir>/version-generate
 ```
 
-Claude Code picks up `version-generate` as an available skill on its next session.
-
-### Verify installation
+### Verify Installation
 
 ```bash
-ls ~/.claude/skills/version-generate/SKILL.md
-ls ~/.claude/skills/version-generate/scripts/
+ls <skills-dir>/version-generate/SKILL.md
+ls <skills-dir>/version-generate/scripts/
 ```
 
-Both paths must exist.
+Both paths must exist; `SKILL.md` links to the step rules under `scripts/` by relative path.
 
 ## Configuration
 
-### Releaser identity
+### Releaser Identity
 
-The skill reads from `git config`; there is no separate config file.
+The skill reads only from `git config`; there is no separate config file.
 
 ```bash
 git config --global user.name "Your Name"
 git config --global user.email "you@example.com"
 ```
 
-If either field is missing, Step 0 aborts with remediation guidance.
-
-### GitHub handle (optional)
-
-When `gh` CLI is authenticated, `released_by.github` in the frontmatter is populated automatically:
+### GitHub Handle (Optional)
 
 ```bash
 gh auth login
 ```
 
-If unauthenticated, the field is omitted — the workflow does not abort.
+Once authenticated, the frontmatter includes `released_by.github`; otherwise that line is omitted and output is unaffected.
 
 ## Usage
 
 ### Basic
 
-Invoke within a project directory:
-
-```
+```bash
 /version-generate
 ```
 
-Execution flow:
+Runs in order:
 
 1. Validate `git config user.name` / `user.email`
-2. Resolve the latest tag (`git tag -l 'v*.*.*' --sort=-v:refname | head -1`)
-3. Parse commits in `$LATEST_TAG..HEAD` (Conventional Commits first)
-4. Compute `NEW_VERSION` by tag priority
-5. Write `.doc/version-generate/NEW_VERSION.md` with frontmatter and traceability fields
-6. Prepend one line to `.doc/version-generate/CHANGELOG.md`
+2. Fetch remote tags and take the latest `vX.Y.Z` merged into the remote default branch (local tags when there is no remote, `v0.0.0` when there are none)
+3. Decide entries from the net `git diff $LATEST_TAG..HEAD`, using the commit log only for hashes, authors, and PRs
+4. Classify tags and compute the next version
+5. Write `.doc/version-generate/<NEW_VERSION>.md`
+6. Prepend the new version to `.doc/version-generate/CHANGELOG.md`
 
-### Advanced
+### Example Output File
 
-#### Projects without tags (first release)
+```markdown
+---
+version: v1.3.0
+previous: v1.2.3
+date: 2026-04-25
+type: minor
+breaking: false
+released_by:
+  name: Jane Doe
+  email: jane@example.com
+contributors:
+  - Jane Doe <jane@example.com>
+compare: https://github.com/foo/bar/compare/v1.2.3...v1.3.0
+---
 
-When no tag exists, `LATEST_TAG` defaults to `v0.0.0` and `NEW_VERSION` is fixed to `v0.1.0`.
+> v1.2.3 -> v1.3.0
 
-#### Breaking changes
+## Summary
 
-A commit subject containing `!` or a body containing a `BREAKING CHANGE:` trailer triggers a MAJOR bump and **requires a Migration section**. Generation aborts without leaving a partial file if migration content is missing.
+Adds an OAuth2 login path and hardens session handling.
 
+## Changes
+
+### FEAT
+- Add OAuth2 login flow (#142, @alice) [a3f9c2d]
+
+## Scope
+
+- `pkg/auth/` — FEAT
 ```
-feat!: change AuthClient.Login signature
+
+The full template, including the `<details>` translation blocks, Breaking Changes, and footer, lives in `scripts/04-output-template.md`.
+
+### Pre-Release Supersede
+
+When the previous tag is unpublished and the range contains a BREAKING change, name the version and declare the withdrawal:
+
+```bash
+/version-generate v0.12.1 keep minor, i will remove v0.12.0 tag
 ```
 
-or
+The base tag falls back to the release before the withdrawn one, `breaking` becomes `false`, a supersede note opens the file, and the withdrawn version's `.md` and index entry are removed. Afterwards, run:
 
+```bash
+git tag -d v0.12.0
+git push --delete origin v0.12.0
 ```
-feat: change AuthClient.Login signature
 
-BREAKING CHANGE: Login now requires context.Context and Credentials struct.
-```
+This does not apply when the previous tag is already public and referenced; the release still bumps MAJOR with migration guidance.
 
-#### DOC / CHORE-only changes
+## Configuration Reference
 
-When commits contain only `STYLE` / `DOC` / `TEST` / `CHORE` types, `type: none` is written to the frontmatter, **the master index is not updated**, and the current version is preserved.
+### Tags and Version Bumps
 
-## CLI Reference
+| Tag | Scope | Version Impact |
+|-----|-------|----------------|
+| `BREAKING` | Breaking change | MAJOR (+1.0.0) |
+| `FEAT` | New feature | MINOR (+0.1.0) |
+| `FIX` / `UPDATE` / `ADD` / `REMOVE` / `REFACTOR` / `PERF` / `SECURITY` | Fixes and adjustments | PATCH (+0.0.1) |
+| `STYLE` / `DOC` / `TEST` / `CHORE` | Non-functional changes | No bump (`type: none`, index untouched) |
 
-### Core workflow (`scripts/*.md` implementation details)
+With no existing tag, the next version is always `v0.1.0`.
 
-| Step | File | Responsibility |
-|---|---|---|
-| 0 | `scripts/00-validate-releaser.md` | Validate `git config user.name` / `user.email`; optionally fetch `gh api user` |
-| 1 | `scripts/01-detect-version.md` | Resolve `LATEST_TAG`; normalize `REMOTE_URL` |
-| 2 | `scripts/02-collect-changes.md` | Conventional Commits parsing + diff fallback |
-| 3 | `scripts/03-classify-and-bump.md` | Tag classification and SemVer computation |
-| 4 | `scripts/04-output-template.md` | Emit full `.doc/version-generate/NEW_VERSION.md` template |
-| 5 | `scripts/05-update-index.md` | Prepend new release to `.doc/version-generate/CHANGELOG.md` |
-| ∞ | `scripts/06-rules-and-edge-cases.md` | Classification rules and edge cases |
+### Conventional Commits Mapping
 
-### Conventional Commits type mapping
+| Conventional | Internal Tag |
+|--------------|--------------|
+| `feat` | FEAT |
+| `fix` | FIX |
+| `perf` | PERF |
+| `refactor` | REFACTOR |
+| `docs` | DOC |
+| `test` | TEST |
+| `style` | STYLE |
+| `chore` / `build` / `ci` | CHORE |
+| `security` | SECURITY |
+| `revert` | Target also in range → drop both; reverts a released feature → REMOVE |
+| Any type + `!` | Adds BREAKING (must pass the net-diff check) |
 
-| Conventional | Internal tag | Version impact |
-|---|---|---|
-| `feat` | FEAT | MINOR |
-| `fix` | FIX | PATCH |
-| `perf` | PERF | PATCH |
-| `refactor` | REFACTOR | PATCH |
-| `security` | SECURITY | PATCH |
-| `revert` | REMOVE | PATCH |
-| `docs` | DOC | — |
-| `test` | TEST | — |
-| `style` | STYLE | — |
-| `chore` / `build` / `ci` | CHORE | — |
-| Any type + `!` | Adds BREAKING | MAJOR |
+Subjects that do not match the Conventional format are classified directly from the net diff.
 
-### SemVer bump rules
+### Net-Diff Handling
 
-| Condition | `NEW_VERSION` |
-|---|---|
-| `LATEST_TAG = v0.0.0` (no tags) | `v0.1.0` |
-| Any `BREAKING` detected | `v(X+1).0.0` |
-| Any `FEAT` detected | `vX.(Y+1).0` |
-| Any `PATCH_TAGS` detected | `vX.Y.(Z+1)` |
-| Only `NO_BUMP` tags | `LATEST_TAG` (`type: none`) |
+| In the Range | Handling |
+|--------------|----------|
+| File added then deleted | Not listed (not even as REMOVE) |
+| Changed then reverted | Not listed |
+| One topic across several commits | Merged into one entry, all hashes comma-separated |
+| feat later fixed | Listed only as FEAT, describing the fixed form |
+| BREAKING later reverted | Not listed, no migration required |
+| Empty net diff | Prints "no net changes" and skips generation |
 
-### Frontmatter fields
+### Frontmatter Fields
 
 | Field | Source | Required |
-|---|---|---|
-| `version` | `NEW_VERSION` | ✅ |
-| `previous` | `LATEST_TAG` | ✅ |
-| `date` | Today (`YYYY-MM-DD`) | ✅ |
-| `type` | `major` / `minor` / `patch` / `none` | ✅ |
-| `breaking` | `true` / `false` | ✅ |
-| `released_by.name` | `git config user.name` | ✅ |
-| `released_by.email` | `git config user.email` | ✅ |
-| `released_by.github` | `gh api user --jq .login` | Omit if missing |
-| `contributors` | `git log $LATEST_TAG..HEAD --format='%an <%ae>' \| sort -u` | ✅ |
-| `co_authors` | `Co-authored-by` trailer | Omit if empty |
-| `compare` | `$REMOTE_URL/compare/$LATEST_TAG...$NEW_VERSION` | Omit for non-GitHub remotes |
+|-------|--------|----------|
+| `version` | Next version | Yes |
+| `previous` | Base tag | Yes |
+| `date` | Today (`YYYY-MM-DD`) | Yes |
+| `type` | `major` / `minor` / `patch` / `none` | Yes |
+| `breaking` | `true` / `false` | Yes |
+| `released_by.name` / `.email` | `git config` | Yes |
+| `released_by.github` | `gh api user` | Omitted when unavailable |
+| `contributors` | Deduplicated authors in range (including cancelled commits) | Yes |
+| `co_authors` | Deduplicated `Co-authored-by` trailers | Omitted when empty |
+| `compare` | `<remote>/compare/<previous>...<version>` | Omitted for non-GitHub remotes |
 
-### Entry format
+### Entry Format
 
-Each change entry suffix is `(#PR, @author) [short_hash]`; missing fields drop their parentheses:
-
-| Completeness | Example |
-|---|---|
+| Case | Example |
+|------|---------|
 | Full | `Add OAuth2 login flow (#142, @alice) [a3f9c2d]` |
 | No PR | `Add OAuth2 login flow (@alice) [a3f9c2d]` |
-| No handle | `Add OAuth2 login flow (#142) [a3f9c2d]` |
 | Minimal | `Add OAuth2 login flow [a3f9c2d]` |
+| Merged commits | `Add OAuth2 login flow (#142, @alice) [a3f9c2d, b8e4d1f]` |
 
-### Output locations
+### Section Rules
 
-| Path | Content |
-|---|---|
-| `.doc/version-generate/vX.Y.Z.md` | Complete changelog for a single release |
-| `.doc/version-generate/CHANGELOG.md` | Master index (newest on top) |
+| Section | Rule |
+|---------|------|
+| Summary | 1–3 sentences, ≤ 80 English words, ≤ 120 Chinese characters, ≤ 2 concrete names, theme only |
+| Breaking Changes | Present only when `breaking: true`; must include Before / After / Migration |
+| Changes | One net difference per entry, describing the final state |
+| Scope | English only, formatted as `` - `<path>` — TAG1, TAG2 ``, no translation |
 
-### Abort conditions
+### Master Index Entry
 
-| Condition | Behavior |
-|---|---|
-| `git config user.name` or `user.email` missing | Step 0 aborts |
-| `BREAKING` change without Migration content | Step 4 aborts |
-| No commits in `$LATEST_TAG..HEAD` | Emit "no changes" message and exit |
+```markdown
+- [v1.3.0](./v1.3.0.md) — 2026-04-25 — 1 feat, 1 fix
+```
+
+Counts only bump-relevant tags, ordered `breaking → feat → fix → update → security → refactor → perf → add → remove`, with BREAKING shown as `⚠️ N breaking`.
+
+### Abort Conditions
+
+| Case | Result |
+|------|--------|
+| `git config user.name` / `user.email` missing | Step 0 aborts; no files written |
+| BREAKING without migration content | Aborts and asks for it |
+| No commits or empty net diff since the tag | Generation skipped |

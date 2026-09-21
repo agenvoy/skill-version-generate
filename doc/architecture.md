@@ -1,4 +1,4 @@
-# skill-version-generate - Architecture
+# version-generate - Architecture
 
 > Back to [README](../README.md)
 
@@ -6,113 +6,118 @@
 
 ```mermaid
 graph TB
-    User[User runs /version-generate] --> Skill[SKILL.md<br/>contract and index]
-    Skill --> S0[Step 0<br/>Releaser validation]
-    S0 --> S1[Step 1<br/>Version detection]
-    S1 --> S2[Step 2<br/>Change collection]
-    S2 --> S3[Step 3-4<br/>Classify and bump]
-    S3 --> S4[Step 5<br/>Emit changelog]
-    S4 --> S5[Step 6<br/>Update master index]
-    S4 --> OutA[.doc/version-generate/vX.Y.Z.md]
-    S5 --> OutB[.doc/version-generate/CHANGELOG.md]
-    Rules[scripts/06<br/>Rules and edge cases] -.applies.-> S2
-    Rules -.applies.-> S3
-    Rules -.applies.-> S4
+    User[User runs /version-generate] --> Skill[SKILL.md<br/>Core contract]
+    Skill --> S0[00 Releaser validation]
+    Skill --> S1[01 Version detection]
+    Skill --> S2[02 Net change collection]
+    Skill --> S3[03 Classify and bump]
+    Skill --> S4[04 Output template]
+    Skill --> S5[05 Index update]
+    Skill --> S6[06 Rules and edge cases]
+    S0 --> Git[git config / gh]
+    S1 --> Tags[git fetch / tag / remote]
+    S2 --> Diff[git diff / git log]
+    S4 --> Out[.doc/version-generate/vX.Y.Z.md]
+    S5 --> Index[.doc/version-generate/CHANGELOG.md]
 ```
 
-## Module: SKILL.md (contract layer)
+## Module: SKILL.md (Core Contract)
 
-Defines the workflow, hard preconditions, SemVer mapping, and execution order. Contains no implementation details; execution is delegated to `scripts/*.md`.
+Defines the entry source (net diff), hard prerequisites, output locations, and SemVer mapping; step details are linked from `scripts/` by relative path.
 
 ```mermaid
 graph LR
-    subgraph SKILL.md
-        Contract[Core contract] --> Precondition[Hard preconditions]
-        Contract --> Output[Output spec]
-        Contract --> Mapping[SemVer mapping]
-        Contract --> Order[Execution order]
+    subgraph Contract[SKILL.md]
+        A[Entry = net diff] --> B[Hard prerequisites]
+        B --> C[Two output files]
+        C --> D[SemVer mapping]
+        D --> E[Run steps 0 → 5<br/>abort on any failure]
     end
-    Contract -.indexes.-> Scripts[scripts/*.md]
+    E --> Scripts[scripts/00–06]
 ```
 
-## Module: Step 0 — Releaser validation
+## Module: Releaser Validation and Version Detection (00, 01)
 
 ```mermaid
 graph TB
-    subgraph Step0
-        Name[git config user.name] --> Check{missing?}
-        Email[git config user.email] --> Check
-        Check -- yes --> Abort[abort exit 1]
-        Check -- no --> GH[gh auth status]
-        GH -- authenticated --> Handle[gh api user .login]
-        GH -- unauthenticated --> Skip[omit github field]
-        Handle --> Pass[pass]
-        Skip --> Pass
+    subgraph Validate[00 Releaser Validation]
+        V1[git config user.name / email] --> V2{Both set?}
+        V2 -->|No| Abort[Abort, no output]
+        V2 -->|Yes| V3[gh api user<br/>optional]
     end
+    subgraph Detect[01 Version Detection]
+        D1[git fetch --tags --force] --> D2{Has origin?}
+        D2 -->|Yes| D3[ls-remote default branch<br/>latest merged tag]
+        D2 -->|No| D4[Latest local tag]
+        D3 --> D5{Tag found?}
+        D4 --> D5
+        D5 -->|No| D6[LATEST_TAG = v0.0.0]
+        D5 -->|Yes| D7[LATEST_TAG]
+        D7 --> D8[Normalize REMOTE_URL]
+        D6 --> D8
+    end
+    V3 --> D1
 ```
 
-## Module: Step 2 — Change collection (parser)
+## Module: Net Change Collection (02)
+
+The net diff decides whether an entry exists; the commit log only supplies attributes.
 
 ```mermaid
 graph TB
-    subgraph Collector
-        GitLog[git log TAG..HEAD] --> Parse{Subject matches<br/>Conventional regex?}
-        Parse -- yes --> CC[Conventional parser]
-        Parse -- no --> Diff[Diff semantic analysis<br/>fallback]
-        CC --> Tag[Internal tag]
-        Diff --> Tag
-        Subject[Subject !] --> Breaking[BREAKING flag]
-        Body[Body BREAKING CHANGE:] --> Breaking
-        Footer[trailing #123] --> PR[PR number]
-        Trailer[Co-authored-by] --> CoAuthor[co_authors list]
+    subgraph Collect[02 Collect Changes]
+        C1[git diff --name-status / --stat] --> C2[Identify changed areas]
+        C3[git log full commit data] --> C4[Reconcile]
+        C2 --> C4
+        C4 -->|Zero net diff| Drop[Drop]
+        C4 -->|Net diff present| C5[Merge same topic<br/>keep all hashes]
+        C5 --> C6{Conventional subject?}
+        C6 -->|Yes| C7[Map type to tag]
+        C6 -->|No| C8[Classify from net diff]
+        C7 --> C9{Has ! or BREAKING CHANGE?}
+        C9 -->|Yes| C10{Still incompatible in net diff?}
+        C10 -->|Yes| C11[BREAKING]
+        C10 -->|No| Drop
+        C9 -->|No| C12[Regular entry]
+        C8 --> C12
+        C3 --> C13[contributors / co_authors<br/>including cancelled commits]
     end
 ```
 
-## Module: Step 3-4 — Classification and version bump
+## Module: Classify and Bump (03)
 
 ```mermaid
 graph TB
-    subgraph Classifier
-        Tags[Tag set] --> Priority{Priority}
-        Priority -- has BREAKING --> Major[MAJOR +1.0.0]
-        Priority -- has FEAT --> Minor[MINOR +0.1.0]
-        Priority -- has PATCH_TAGS --> Patch[PATCH +0.0.1]
-        Priority -- only NO_BUMP --> None[keep LATEST_TAG]
-        Major --> NewVer[NEW_VERSION]
-        Minor --> NewVer
-        Patch --> NewVer
-        None --> NewVer
+    subgraph Bump[03 Classify and Bump]
+        B1{LATEST_TAG = v0.0.0?} -->|Yes| B2[v0.1.0]
+        B1 -->|No| B3{Any BREAKING?}
+        B3 -->|Yes| B4[MAJOR]
+        B3 -->|No| B5{Any FEAT?}
+        B5 -->|Yes| B6[MINOR]
+        B5 -->|No| B7{Any PATCH tag?}
+        B7 -->|Yes| B8[PATCH]
+        B7 -->|No| B9[type: none]
     end
 ```
 
-## Module: Step 5 — Output template
+## Module: Output and Index (04, 05)
 
 ```mermaid
 graph TB
-    subgraph Output
-        Vars[Collect variables<br/>NEW_VERSION LATEST_TAG<br/>RELEASER CONTRIBUTORS] --> FM[Frontmatter assembly]
-        FM --> Summary[Summary section]
-        Summary --> Brk{breaking?}
-        Brk -- yes --> Mig[Migration section<br/>abort if missing]
-        Brk -- no --> Skip[omit section]
-        Mig --> Changes[Changes section]
-        Skip --> Changes
-        Changes --> Scope[Scope section]
-        Scope --> Write[write .doc/version-generate/vX.Y.Z.md]
+    subgraph Output[04 Output Template]
+        O1[Frontmatter<br/>releaser / contributors / compare] --> O2[Summary<br/>1–3 sentence theme]
+        O2 --> O3{breaking?}
+        O3 -->|Yes| O4[Breaking Changes<br/>Before / After / Migration]
+        O3 -->|No| O5[Changes]
+        O4 --> O5
+        O5 --> O6[Scope<br/>English only]
+        O6 --> O7[*** + footer]
     end
-```
-
-## Module: Step 6 — Master index maintenance
-
-```mermaid
-graph LR
-    subgraph IndexUpdater
-        Exist{.doc/version-generate/CHANGELOG.md<br/>exists?} -- no --> Init[initialize<br/>title + preamble]
-        Exist -- yes --> Skip[preserve]
-        Init --> Prepend
-        Skip --> Prepend[prepend new version line]
-        Prepend --> Stats[summary counts<br/>exclude NO_BUMP]
+    subgraph Index[05 Index Update]
+        I1{type = none?} -->|Yes| I2[Leave untouched]
+        I1 -->|No| I3[Prepend one summary line]
     end
+    O7 --> I1
 ```
 
 ## Data Flow
@@ -120,48 +125,48 @@ graph LR
 ```mermaid
 sequenceDiagram
     participant User
-    participant Skill as SKILL.md
+    participant Agent as Agent Harness
+    participant Skill as SKILL.md + scripts/
     participant Git
-    participant GH as gh CLI
-    participant FS as Filesystem
+    participant FS as .doc/version-generate/
 
-    User->>Skill: /version-generate
-    Skill->>Git: git config user.name/email
-    Git-->>Skill: releaser identity
-    alt identity missing
-        Skill-->>User: ERROR + exit 1
+    User->>Agent: /version-generate [args]
+    Agent->>Skill: Load skill definition
+    Skill->>Git: git config user.name / email
+    alt Missing
+        Skill-->>User: Abort
+    else Present
+        Skill->>Git: Fetch tags, pick base tag
+        Skill->>Git: git diff $LATEST_TAG..HEAD
+        Skill->>Git: git log $LATEST_TAG..HEAD
+        Skill->>Skill: Reconcile, classify, compute version
+        alt Empty net diff
+            Skill-->>User: No net changes
+        else BREAKING without migration
+            Skill-->>User: Abort and request migration
+        else Normal
+            Skill->>FS: Write vX.Y.Z.md
+            opt type is not none
+                Skill->>FS: Prepend CHANGELOG.md
+            end
+            Skill-->>User: New version and file path
+        end
     end
-    Skill->>GH: gh auth status
-    GH-->>Skill: authenticated / not
-    Skill->>Git: git tag -l --sort=-v:refname
-    Git-->>Skill: LATEST_TAG
-    Skill->>Git: git log LATEST_TAG..HEAD
-    Git-->>Skill: commits + trailers
-    Skill->>Skill: parse + classify + bump
-    alt breaking without migration
-        Skill-->>User: ERROR + abort
-    end
-    Skill->>FS: write .doc/version-generate/NEW_VERSION.md
-    Skill->>FS: prepend .doc/version-generate/CHANGELOG.md
-    FS-->>User: release artifacts ready
 ```
 
-## State Machine (release flow)
+## Supersede State Machine
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Validating
-    Validating --> Aborted: config missing
-    Validating --> Detecting: pass
-    Detecting --> Collecting
-    Collecting --> Classifying
-    Classifying --> NoBumpOnly: only NO_BUMP
-    Classifying --> Composing: bump required
-    Composing --> Aborted: BREAKING without Migration
-    Composing --> Writing
-    Writing --> Indexing
-    Indexing --> Done
-    NoBumpOnly --> Done: type=none, skip index
-    Done --> [*]
-    Aborted --> [*]
+    [*] --> Default
+    Default --> CheckSupersede: User names version and keeps minor
+    CheckSupersede --> Default: No withdrawal declared
+    CheckSupersede --> Default: Previous tag already public
+    CheckSupersede --> Supersede: Withdraw adjacent unpublished tag
+    Supersede --> Rebase: LATEST_TAG falls back one release
+    Rebase --> Merge: Merge all commits in range
+    Merge --> Emit: breaking false + supersede note
+    Emit --> Cleanup: Remove withdrawn .md and index entry
+    Cleanup --> [*]: Remind to delete tag
+    Default --> [*]: Bump by default rules
 ```

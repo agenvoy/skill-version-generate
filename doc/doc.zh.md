@@ -1,180 +1,210 @@
-# skill-version-generate - 技術文件
+# version-generate - 技術文件
 
 > 返回 [README](./README.zh.md)
 
 ## 前置需求
 
-- Claude Code CLI（安裝於本機）
-- `git` ≥ 2.23（使用 `git log` trailer 語法）
-- 儲存庫已初始化 git（`.git/` 存在）
-- `git config user.name` 與 `user.email` 必須設定（發版者驗證硬性條件）
-- `gh` CLI（選用）— 啟用 GitHub handle 自動填入；未安裝或未登入時降級
+- 可載入 `SKILL.md` skill 並執行 shell 指令的 agent harness
+- Git（使用 `git log` 的 `%(trailers)` 格式與 `git ls-remote --symref`）
+- 目標專案必須是 Git 儲存庫
+- `git config user.name` 與 `user.email` 必須已設定（缺失即中止）
+- `gh` CLI（選用）：已登入時自動填入發版者 GitHub handle，未安裝或未登入則省略
 
 ## 安裝
 
-### Clone 至 Claude Code 技能目錄
+`<skills-dir>` 為所用 harness 掃描的 skill 目錄。
+
+### 從 GitHub 複製
 
 ```bash
-git clone https://github.com/pardnchiu/skill-version-generate ~/.claude/skills/version-generate
+git clone https://github.com/agenvoy/skill-version-generate.git \
+    <skills-dir>/version-generate
 ```
 
-安裝後，Claude Code 會自動識別 `version-generate` 為可用技能。
-
-### 驗證安裝
+### 確認安裝
 
 ```bash
-ls ~/.claude/skills/version-generate/SKILL.md
-ls ~/.claude/skills/version-generate/scripts/
+ls <skills-dir>/version-generate/SKILL.md
+ls <skills-dir>/version-generate/scripts/
 ```
 
-兩個路徑皆需存在。
+兩個路徑都必須存在；`SKILL.md` 以相對連結引用 `scripts/` 下的分步規則。
 
 ## 設定
 
-### 發版者身份
+### 發版者身分
 
-本技能讀取 `git config` 作為發版者身份，無額外設定檔。
+skill 只讀取 `git config`，沒有獨立設定檔。
 
 ```bash
 git config --global user.name "Your Name"
 git config --global user.email "you@example.com"
 ```
 
-若缺失任一欄位，Step 0 會中止並提示修復指令。
-
-### GitHub Handle（可選）
-
-若 `gh` CLI 已登入，frontmatter 的 `released_by.github` 會自動填入：
+### GitHub handle（選用）
 
 ```bash
 gh auth login
 ```
 
-未登入時該欄位會省略，不中止流程。
+登入後 frontmatter 會帶入 `released_by.github`；未登入時該行省略，不影響產出。
 
 ## 使用方式
 
-### 基礎
+### 基本用法
 
-在專案目錄中呼叫：
-
-```
+```bash
 /version-generate
 ```
 
-執行流程：
+依序執行：
 
-1. 驗證 `git config user.name` / `user.email`
-2. 取得最新標籤（`git tag -l 'v*.*.*' --sort=-v:refname | head -1`）
-3. 解析 `$LATEST_TAG..HEAD` 的 commits（Conventional Commits 優先）
-4. 依標籤優先權計算 `NEW_VERSION`
-5. 產出 `.doc/version-generate/NEW_VERSION.md`（含 frontmatter、追溯欄位）
-6. Prepend 一行至 `.doc/version-generate/CHANGELOG.md`
+1. 驗證 `git config user.name`／`user.email`
+2. 抓取遠端 tag，取已合併進遠端預設分支的最新 `vX.Y.Z`（無 remote 時用本地 tag，無 tag 時為 `v0.0.0`）
+3. 以 `git diff $LATEST_TAG..HEAD` 淨差異決定條目，commit log 只提供 hash、作者與 PR
+4. 分類標籤並計算新版號
+5. 產出 `.doc/version-generate/<NEW_VERSION>.md`
+6. 將新版本 prepend 至 `.doc/version-generate/CHANGELOG.md`
 
-### 進階
+### 產出檔案範例
 
-#### 無標籤專案（首次發版）
+```markdown
+---
+version: v1.3.0
+previous: v1.2.3
+date: 2026-04-25
+type: minor
+breaking: false
+released_by:
+  name: Jane Doe
+  email: jane@example.com
+contributors:
+  - Jane Doe <jane@example.com>
+compare: https://github.com/foo/bar/compare/v1.2.3...v1.3.0
+---
 
-若未曾打過標籤，`LATEST_TAG` 預設為 `v0.0.0`，`NEW_VERSION` 固定為 `v0.1.0`。
+> v1.2.3 -> v1.3.0
 
-#### BREAKING 變更
+## Summary
 
-commit subject 含 `!` 或 body 含 `BREAKING CHANGE:` trailer 即觸發 MAJOR 升版，並**強制要求 Migration 區段**。若 Migration 內容缺失，生成中止不留殘缺檔。
+Adds an OAuth2 login path and hardens session handling.
 
+## Changes
+
+### FEAT
+- Add OAuth2 login flow (#142, @alice) [a3f9c2d]
+
+## Scope
+
+- `pkg/auth/` — FEAT
 ```
-feat!: change AuthClient.Login signature
+
+完整範本（含 `<details>` 中文翻譯區塊、Breaking Changes 與 footer）見 `scripts/04-output-template.md`。
+
+### Pre-release 撤回合併
+
+上一個 tag 尚未公開、區間內又有 BREAKING 時，可指定版號並宣告撤回：
+
+```bash
+/version-generate v0.12.1 keep minor, i will remove v0.12.0 tag
 ```
 
-或
+base tag 退回被撤回版本的前一版、`breaking: false`、首段加入 supersede note，並刪除被撤回版本的 `.md` 與索引條目。完成後自行執行：
 
+```bash
+git tag -d v0.12.0
+git push --delete origin v0.12.0
 ```
-feat: change AuthClient.Login signature
 
-BREAKING CHANGE: Login now requires context.Context and Credentials struct.
-```
+上一個 tag 已公開被引用時不適用，仍升 MAJOR 並寫 Migration。
 
-#### 僅 DOC / CHORE 變更
+## 設定參考
 
-若 commits 僅含 `STYLE` / `DOC` / `TEST` / `CHORE` 類型，`type: none` 寫入 frontmatter，**不更新主索引**，保持目前版本號。
+### 標籤與升版
 
-## 命令列參考
+| 標籤 | 範圍 | 版本影響 |
+|------|------|----------|
+| `BREAKING` | 破壞性變更 | MAJOR（+1.0.0） |
+| `FEAT` | 新功能 | MINOR（+0.1.0） |
+| `FIX` / `UPDATE` / `ADD` / `REMOVE` / `REFACTOR` / `PERF` / `SECURITY` | 修正與調整 | PATCH（+0.0.1） |
+| `STYLE` / `DOC` / `TEST` / `CHORE` | 非功能變更 | 不升版（`type: none`，不更新索引） |
 
-### 核心流程（`scripts/*.md` 實作細節）
+無既有 tag 時新版號固定為 `v0.1.0`。
 
-| 步驟 | 檔案 | 職責 |
-|---|---|---|
-| 0 | `scripts/00-validate-releaser.md` | 驗證 `git config user.name` / `user.email`，選擇性抓取 `gh api user` |
-| 1 | `scripts/01-detect-version.md` | 取得 `LATEST_TAG`、正規化 `REMOTE_URL` |
-| 2 | `scripts/02-collect-changes.md` | Conventional Commits 解析 + diff fallback |
-| 3 | `scripts/03-classify-and-bump.md` | 分類標籤與 SemVer 版號計算 |
-| 4 | `scripts/04-output-template.md` | 產出 `.doc/version-generate/NEW_VERSION.md` 完整模板 |
-| 5 | `scripts/05-update-index.md` | Prepend 新版本至 `.doc/version-generate/CHANGELOG.md` |
-| ∞ | `scripts/06-rules-and-edge-cases.md` | 分類規則與邊界案例 |
+### Conventional Commits 映射
 
-### Conventional Commits 型別映射
+| Conventional | 內部標籤 |
+|--------------|----------|
+| `feat` | FEAT |
+| `fix` | FIX |
+| `perf` | PERF |
+| `refactor` | REFACTOR |
+| `docs` | DOC |
+| `test` | TEST |
+| `style` | STYLE |
+| `chore` / `build` / `ci` | CHORE |
+| `security` | SECURITY |
+| `revert` | 被還原對象也在區間內 → 兩者皆不列；還原已發布功能 → REMOVE |
+| 任一 type + `!` | 追加 BREAKING（須通過淨差異驗證） |
 
-| Conventional | 內部標籤 | 版本影響 |
-|---|---|---|
-| `feat` | FEAT | MINOR |
-| `fix` | FIX | PATCH |
-| `perf` | PERF | PATCH |
-| `refactor` | REFACTOR | PATCH |
-| `security` | SECURITY | PATCH |
-| `revert` | REMOVE | PATCH |
-| `docs` | DOC | — |
-| `test` | TEST | — |
-| `style` | STYLE | — |
-| `chore` / `build` / `ci` | CHORE | — |
-| 任一 type + `!` | 追加 BREAKING | MAJOR |
+subject 不符 Conventional 格式時，直接依淨 diff 內容歸類。
 
-### SemVer 升版規則
+### 淨差異處理
 
-| 條件 | `NEW_VERSION` |
-|---|---|
-| `LATEST_TAG = v0.0.0`（無標籤） | `v0.1.0` |
-| 偵測到任一 `BREAKING` | `v(X+1).0.0` |
-| 偵測到任一 `FEAT` | `vX.(Y+1).0` |
-| 偵測到任一 `PATCH_TAGS` | `vX.Y.(Z+1)` |
-| 僅 `NO_BUMP` 標籤 | `LATEST_TAG`（`type: none`） |
+| 區間內發生 | 處理 |
+|------------|------|
+| 新增檔案後又刪除 | 不列（連 REMOVE 都不列） |
+| 改動後又改回 | 不列 |
+| 同主題跨多個 commit | 合併為 1 條，`[hash]` 逗號分隔列出全部 |
+| feat 後被 fix 修正 | 只列 FEAT，描述修正後形態 |
+| BREAKING 後被還原 | 不列，不要求 Migration |
+| 淨 diff 全為空 | 輸出「無淨變更」並跳過生成 |
 
 ### Frontmatter 欄位
 
 | 欄位 | 來源 | 必要 |
-|---|---|---|
-| `version` | `NEW_VERSION` | ✅ |
-| `previous` | `LATEST_TAG` | ✅ |
-| `date` | 今日日期（`YYYY-MM-DD`） | ✅ |
-| `type` | `major` / `minor` / `patch` / `none` | ✅ |
-| `breaking` | `true` / `false` | ✅ |
-| `released_by.name` | `git config user.name` | ✅ |
-| `released_by.email` | `git config user.email` | ✅ |
-| `released_by.github` | `gh api user --jq .login` | 缺失省略 |
-| `contributors` | `git log $LATEST_TAG..HEAD --format='%an <%ae>' \| sort -u` | ✅ |
-| `co_authors` | `Co-authored-by` trailer | 空則省略 |
-| `compare` | `$REMOTE_URL/compare/$LATEST_TAG...$NEW_VERSION` | 非 GitHub 省略 |
+|------|------|------|
+| `version` | 新版號 | 是 |
+| `previous` | 基準 tag | 是 |
+| `date` | 今日日期（`YYYY-MM-DD`） | 是 |
+| `type` | `major` / `minor` / `patch` / `none` | 是 |
+| `breaking` | `true` / `false` | 是 |
+| `released_by.name` / `.email` | `git config` | 是 |
+| `released_by.github` | `gh api user` | 缺失則省略 |
+| `contributors` | 區間去重作者（含被抵銷的 commit） | 是 |
+| `co_authors` | `Co-authored-by` trailer 去重 | 空則省略 |
+| `compare` | `<remote>/compare/<previous>...<version>` | 非 GitHub remote 則省略 |
 
 ### 條目格式
 
-每條變更尾綴 `(#PR, @author) [short_hash]`，缺失欄位省略對應括號：
-
-| 完整度 | 範例 |
-|---|---|
+| 情境 | 範例 |
+|------|------|
 | 完整 | `Add OAuth2 login flow (#142, @alice) [a3f9c2d]` |
 | 無 PR | `Add OAuth2 login flow (@alice) [a3f9c2d]` |
-| 無 handle | `Add OAuth2 login flow (#142) [a3f9c2d]` |
 | 最小 | `Add OAuth2 login flow [a3f9c2d]` |
+| 多 commit 合併 | `Add OAuth2 login flow (#142, @alice) [a3f9c2d, b8e4d1f]` |
 
-### 輸出位置
+### 區段規則
 
-| 路徑 | 內容 |
-|---|---|
-| `.doc/version-generate/vX.Y.Z.md` | 單版本完整 changelog |
-| `.doc/version-generate/CHANGELOG.md` | 主索引（最新在最上） |
+| 區段 | 規則 |
+|------|------|
+| Summary | 1–3 句、英文 ≤ 80 words、中文 ≤ 120 漢字、具體名稱 ≤ 2 個，只寫版本主軸 |
+| Breaking Changes | 僅 `breaking: true` 時出現，必須含 Before／After／Migration |
+| Changes | 每條目一項淨差異，描述最終狀態 |
+| Scope | 一律英文，格式 `` - `<path>` — TAG1, TAG2 ``，不附翻譯 |
+
+### 主索引條目
+
+```markdown
+- [v1.3.0](./v1.3.0.md) — 2026-04-25 — 1 feat, 1 fix
+```
+
+只統計升版相關標籤，順序 `breaking → feat → fix → update → security → refactor → perf → add → remove`，BREAKING 顯示為 `⚠️ N breaking`。
 
 ### 中止條件
 
-| 條件 | 行為 |
-|---|---|
-| `git config user.name` 或 `user.email` 缺失 | Step 0 中止 |
-| `BREAKING` 變更無 Migration 內容 | Step 4 中止 |
-| `LATEST_TAG..HEAD` 無 commits | 輸出「無變更」訊息並結束 |
+| 情境 | 結果 |
+|------|------|
+| `git config user.name`／`user.email` 缺失 | 步驟 0 中止，不產出任何檔案 |
+| BREAKING 缺少 Migration 內容 | 中止並要求補充 |
+| 自 tag 後無提交或淨 diff 為空 | 跳過生成 |

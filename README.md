@@ -14,7 +14,7 @@
 
 ***
 
-> A Claude Code skill generating structured bilingual changelogs with SemVer automation, conventional commits parsing, and release traceability
+> An agent skill with net-diff changelogs, automatic SemVer bumps, and traceable release metadata
 
 ## Table of Contents
 
@@ -24,13 +24,13 @@
 
 ## Features
 
-> `git clone https://github.com/pardnchiu/skill-version-generate ~/.claude/skills/version-generate` · [Documentation](./doc/doc.md)
+> `/version-generate` · [Documentation](./doc/doc.md)
 
-- **Automatic SemVer Bump** — Determines the next version by tag priority: BREAKING > FEAT > PATCH.
-- **Conventional Commits First** — Parses `feat:` / `fix:` prefixes first; falls back to diff semantics when absent.
-- **Traceable Changelog** — Every entry carries PR number, author handle, commit hash, and GitHub compare link.
-- **Enforced Breaking Migration** — Breaking changes must include migration guidance, or generation aborts without a partial file.
-- **Auto-Maintained Master Index** — Syncs `.doc/version-generate/CHANGELOG.md` by prepending the new release with summary counts.
+- **Net-Diff Entries** — Entries come only from the net diff between the last tag and HEAD, so changes added then removed or changed then reverted never appear.
+- **Automatic SemVer Bump** — Picks the next version by BREAKING > FEAT > PATCH, basing it on the latest tag merged into the remote default branch.
+- **Double-Checked Breaking Changes** — A BREAKING entry counts only if the net diff is still incompatible, and generation aborts when it lacks migration guidance.
+- **Traceable Release Metadata** — Frontmatter records releaser, contributors, co-authors, and a compare link, while every entry carries its PR, author, and all contributing commit hashes.
+- **Pre-Release Supersede** — Withdrawing an unpublished previous tag folds its internal reshaping into the same minor release instead of a major jump that never existed publicly.
 
 ## Architecture
 
@@ -39,9 +39,10 @@
 ```mermaid
 graph TB
     A[User runs /version-generate] --> B[SKILL.md contract]
-    B --> C[scripts/ step implementations]
-    C --> D[.doc/version-generate/vX.Y.Z.md]
-    C --> E[.doc/version-generate/CHANGELOG.md]
+    B --> C[scripts/ step rules]
+    C --> D[git config / tag / diff / log]
+    D --> E[.doc/version-generate/vX.Y.Z.md]
+    D --> F[.doc/version-generate/CHANGELOG.md]
 ```
 
 ## License
