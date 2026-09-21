@@ -7,12 +7,18 @@ description: 從最新的 git tag 到 HEAD 生成結構化變更日誌並推薦�
 
 從最新的 git tag 到 HEAD 生成 `.doc/version-generate/vA.B.C.md` 變更日誌（含 frontmatter 與可追溯欄位），同步維護 `.doc/version-generate/CHANGELOG.md` 主索引。
 
+## 參數
+
+| 參數 | 格式 | 預設 | 行為 |
+|---|---|---|---|
+| `--branch` | `--branch <name>` 或 `--branch=<name>` | 遠端 `main`，不存在則 `master` | 以 `origin/<name>` 上已合併的最新 `vX.Y.Z` 作為比較基準；值傳入步驟 1 的 `BRANCH_ARG` |
+
 ## 工作流程
 
 | 階段 | 內容 | 實作細節 |
 |---|---|---|
 | 0 | 發版者驗證（git config 缺失即中止） | [scripts/00-validate-releaser.md](./scripts/00-validate-releaser.md) |
-| 1 | 版本偵測（最新標籤 + remote URL） | [scripts/01-detect-version.md](./scripts/01-detect-version.md) |
+| 1 | 版本偵測（比較分支上的最新標籤 + remote URL） | [scripts/01-detect-version.md](./scripts/01-detect-version.md) |
 | 2 | 收集變更（`git diff` 淨差異優先，commit 為溯源） | [scripts/02-collect-changes.md](./scripts/02-collect-changes.md) |
 | 3 | 分類標籤與版本升級規則 | [scripts/03-classify-and-bump.md](./scripts/03-classify-and-bump.md) |
 | 4 | 產出 `.doc/version-generate/NEW_VERSION.md`（frontmatter + 追溯） | [scripts/04-output-template.md](./scripts/04-output-template.md) |

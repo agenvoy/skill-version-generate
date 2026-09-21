@@ -47,8 +47,16 @@ graph TB
     end
     subgraph Detect[01 版本偵測]
         D1[git fetch --tags --force] --> D2{有 origin?}
-        D2 -->|是| D3[ls-remote 取預設分支<br/>取已合併的最新 tag]
-        D2 -->|否| D4[取本地最新 tag]
+        D2 -->|是| B1{指定 --branch?}
+        B1 -->|是| B2[BASE_BRANCH = 指定值]
+        B1 -->|否| B3[BASE_BRANCH = main，否則 master]
+        B2 --> B4{origin/BASE_BRANCH 存在?}
+        B3 --> B4
+        B4 -->|否| BAbort[中止]
+        B4 -->|是| D3[取已合併進<br/>origin/BASE_BRANCH 的最新 tag]
+        D2 -->|否| B5{指定 --branch?}
+        B5 -->|是| BAbort
+        B5 -->|否| D4[取本地最新 tag]
         D3 --> D5{有 tag?}
         D4 --> D5
         D5 -->|否| D6[LATEST_TAG = v0.0.0]
@@ -136,7 +144,7 @@ sequenceDiagram
     alt 缺失
         Skill-->>User: 中止
     else 存在
-        Skill->>Git: fetch tags、取基準 tag
+        Skill->>Git: fetch tags、取 origin/BASE_BRANCH 上的基準 tag
         Skill->>Git: git diff $LATEST_TAG..HEAD
         Skill->>Git: git log $LATEST_TAG..HEAD
         Skill->>Skill: 對帳、分類、計算新版號

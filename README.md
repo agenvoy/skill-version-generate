@@ -26,8 +26,8 @@
 
 > `/version-generate` · [Documentation](./doc/doc.md)
 
-- **Net-Diff Entries** — Entries come only from the net diff between the last tag and HEAD, so changes added then removed or changed then reverted never appear.
-- **Automatic SemVer Bump** — Picks the next version by BREAKING > FEAT > PATCH, basing it on the latest tag merged into the remote default branch.
+- **Net-Diff Entries** — Entries come only from the net diff between the latest tag on a remote branch (`--branch`, default main / master) and HEAD, never a local-only tag, so changes added then removed or changed then reverted never appear.
+- **Automatic SemVer Bump** — Picks the next version by BREAKING > FEAT > PATCH, starting at `v0.1.0` when no tag exists.
 - **Double-Checked Breaking Changes** — A BREAKING entry counts only if the net diff is still incompatible, and generation aborts when it lacks migration guidance.
 - **Traceable Release Metadata** — Frontmatter records releaser, contributors, co-authors, and a compare link, while every entry carries its PR, author, and all contributing commit hashes.
 - **Pre-Release Supersede** — Withdrawing an unpublished previous tag folds its internal reshaping into the same minor release instead of a major jump that never existed publicly.

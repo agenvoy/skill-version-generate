@@ -26,8 +26,8 @@
 
 > `/version-generate` · [完整文件](./doc.zh.md)
 
-- **淨差異即條目** — 條目只來自上個 tag 到 HEAD 的淨 diff，區間內新增又刪除、改出去又改回的變更一律不列。
-- **SemVer 自動升版** — 依 BREAKING > FEAT > PATCH 決定新版號，基準 tag 限定已合併進遠端預設分支者。
+- **淨差異即條目** — 條目只來自遠端分支（`--branch` 指定，預設 main／master）最新 tag 到 HEAD 的淨 diff，不採信本地 tag，區間內新增又刪除、改出去又改回的變更一律不列。
+- **SemVer 自動升版** — 依 BREAKING > FEAT > PATCH 決定新版號，無 tag 時從 `v0.1.0` 起算。
 - **Breaking 雙重把關** — BREAKING 必須在淨 diff 中仍不相容才成立，成立後缺少 Migration 指引即中止不產出。
 - **可追溯發版資訊** — frontmatter 記錄發版者、貢獻者、co-author 與 compare 連結，每條目附 PR、作者與全部貢獻 commit hash。
 - **Pre-release 撤回合併** — 撤回尚未公開的上一版時，把內部重塑的 BREAKING 併入同 minor 發布，不產生不存在過的大版本階躍。

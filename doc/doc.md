@@ -5,7 +5,7 @@
 ## Prerequisites
 
 - An agent harness that loads `SKILL.md` skills and can run shell commands
-- Git (uses the `git log` `%(trailers)` format and `git ls-remote --symref`)
+- Git (uses the `git log` `%(trailers)` format and `git ls-remote --heads`)
 - The target project must be a Git repository
 - `git config user.name` and `user.email` must be set (generation aborts otherwise)
 - `gh` CLI (optional): fills in the releaser's GitHub handle when authenticated; omitted otherwise
@@ -60,7 +60,7 @@ Once authenticated, the frontmatter includes `released_by.github`; otherwise tha
 Runs in order:
 
 1. Validate `git config user.name` / `user.email`
-2. Fetch remote tags and take the latest `vX.Y.Z` merged into the remote default branch (local tags when there is no remote, `v0.0.0` when there are none)
+2. Fetch remote tags and take the latest `vX.Y.Z` merged into the comparison branch: `origin/<--branch>`, or the remote `main`, then `master` (local tags when there is no remote, `v0.0.0` when there are none)
 3. Decide entries from the net `git diff $LATEST_TAG..HEAD`, using the commit log only for hashes, authors, and PRs
 4. Classify tags and compute the next version
 5. Write `.doc/version-generate/<NEW_VERSION>.md`
@@ -101,6 +101,14 @@ Adds an OAuth2 login path and hardens session handling.
 
 The full template, including the `<details>` translation blocks, Breaking Changes, and footer, lives in `scripts/04-output-template.md`.
 
+### Compare Against Another Branch
+
+```bash
+/version-generate --branch develop
+```
+
+Uses the latest tag merged into `origin/develop` as the base. Generation aborts when the branch is missing on the remote, or when `--branch` is given without an `origin` remote.
+
 ### Pre-Release Supersede
 
 When the previous tag is unpublished and the range contains a BREAKING change, name the version and declare the withdrawal:
@@ -119,6 +127,12 @@ git push --delete origin v0.12.0
 This does not apply when the previous tag is already public and referenced; the release still bumps MAJOR with migration guidance.
 
 ## Configuration Reference
+
+### Arguments
+
+| Argument | Format | Default | Description |
+|----------|--------|---------|-------------|
+| `--branch` | `--branch <name>` or `--branch=<name>` | Remote `main`, else `master` | Branch whose latest merged `vX.Y.Z` becomes the comparison base |
 
 ### Tags and Version Bumps
 
@@ -206,5 +220,7 @@ Counts only bump-relevant tags, ordered `breaking → feat → fix → update �
 | Case | Result |
 |------|--------|
 | `git config user.name` / `user.email` missing | Step 0 aborts; no files written |
+| `--branch` target, or remote `main` / `master` when unspecified, missing on `origin` | Step 1 aborts |
+| `--branch` given without an `origin` remote | Step 1 aborts |
 | BREAKING without migration content | Aborts and asks for it |
 | No commits or empty net diff since the tag | Generation skipped |

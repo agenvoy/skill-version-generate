@@ -5,7 +5,7 @@
 ## 前置需求
 
 - 可載入 `SKILL.md` skill 並執行 shell 指令的 agent harness
-- Git（使用 `git log` 的 `%(trailers)` 格式與 `git ls-remote --symref`）
+- Git（使用 `git log` 的 `%(trailers)` 格式與 `git ls-remote --heads`）
 - 目標專案必須是 Git 儲存庫
 - `git config user.name` 與 `user.email` 必須已設定（缺失即中止）
 - `gh` CLI（選用）：已登入時自動填入發版者 GitHub handle，未安裝或未登入則省略
@@ -60,7 +60,7 @@ gh auth login
 依序執行：
 
 1. 驗證 `git config user.name`／`user.email`
-2. 抓取遠端 tag，取已合併進遠端預設分支的最新 `vX.Y.Z`（無 remote 時用本地 tag，無 tag 時為 `v0.0.0`）
+2. 抓取遠端 tag，取已合併進比較分支的最新 `vX.Y.Z`：`origin/<--branch>`，未指定時依序為遠端 `main`、`master`（無 remote 時用本地 tag，無 tag 時為 `v0.0.0`）
 3. 以 `git diff $LATEST_TAG..HEAD` 淨差異決定條目，commit log 只提供 hash、作者與 PR
 4. 分類標籤並計算新版號
 5. 產出 `.doc/version-generate/<NEW_VERSION>.md`
@@ -101,6 +101,14 @@ Adds an OAuth2 login path and hardens session handling.
 
 完整範本（含 `<details>` 中文翻譯區塊、Breaking Changes 與 footer）見 `scripts/04-output-template.md`。
 
+### 指定比較分支
+
+```bash
+/version-generate --branch develop
+```
+
+以 `origin/develop` 上已合併的最新 tag 作為基準。該分支在遠端不存在，或無 `origin` remote 卻指定 `--branch` 時中止。
+
 ### Pre-release 撤回合併
 
 上一個 tag 尚未公開、區間內又有 BREAKING 時，可指定版號並宣告撤回：
@@ -119,6 +127,12 @@ git push --delete origin v0.12.0
 上一個 tag 已公開被引用時不適用，仍升 MAJOR 並寫 Migration。
 
 ## 設定參考
+
+### 參數
+
+| 參數 | 格式 | 預設 | 說明 |
+|------|------|------|------|
+| `--branch` | `--branch <name>` 或 `--branch=<name>` | 遠端 `main`，不存在則 `master` | 以該分支上已合併的最新 `vX.Y.Z` 作為比較基準 |
 
 ### 標籤與升版
 
@@ -206,5 +220,7 @@ subject 不符 Conventional 格式時，直接依淨 diff 內容歸類。
 | 情境 | 結果 |
 |------|------|
 | `git config user.name`／`user.email` 缺失 | 步驟 0 中止，不產出任何檔案 |
+| `--branch` 指定的分支（未指定時為 `main`／`master`）在 `origin` 不存在 | 步驟 1 中止 |
+| 無 `origin` remote 卻指定 `--branch` | 步驟 1 中止 |
 | BREAKING 缺少 Migration 內容 | 中止並要求補充 |
 | 自 tag 後無提交或淨 diff 為空 | 跳過生成 |

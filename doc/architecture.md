@@ -47,8 +47,16 @@ graph TB
     end
     subgraph Detect[01 Version Detection]
         D1[git fetch --tags --force] --> D2{Has origin?}
-        D2 -->|Yes| D3[ls-remote default branch<br/>latest merged tag]
-        D2 -->|No| D4[Latest local tag]
+        D2 -->|Yes| B1{--branch given?}
+        B1 -->|Yes| B2[BASE_BRANCH = given]
+        B1 -->|No| B3[BASE_BRANCH = main, else master]
+        B2 --> B4{origin/BASE_BRANCH exists?}
+        B3 --> B4
+        B4 -->|No| BAbort[Abort]
+        B4 -->|Yes| D3[Latest tag merged<br/>into origin/BASE_BRANCH]
+        D2 -->|No| B5{--branch given?}
+        B5 -->|Yes| BAbort
+        B5 -->|No| D4[Latest local tag]
         D3 --> D5{Tag found?}
         D4 --> D5
         D5 -->|No| D6[LATEST_TAG = v0.0.0]
@@ -136,7 +144,7 @@ sequenceDiagram
     alt Missing
         Skill-->>User: Abort
     else Present
-        Skill->>Git: Fetch tags, pick base tag
+        Skill->>Git: Fetch tags, pick base tag on origin/BASE_BRANCH
         Skill->>Git: git diff $LATEST_TAG..HEAD
         Skill->>Git: git log $LATEST_TAG..HEAD
         Skill->>Skill: Reconcile, classify, compute version
