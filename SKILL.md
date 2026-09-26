@@ -11,7 +11,7 @@ description: 從最新的 git tag 到 HEAD 生成結構化變更日誌並推薦�
 
 | 參數 | 格式 | 預設 | 行為 |
 |---|---|---|---|
-| `--branch` | `--branch <name>` 或 `--branch=<name>` | 遠端 `main`，不存在則 `master` | 以 `origin/<name>` 上已合併的最新 `vX.Y.Z` 作為比較基準；值傳入步驟 1 的 `BRANCH_ARG` |
+| `--branch` | `--branch <name>` 或 `--branch=<name>` | 遠端 `main`，不存在則 `master` | 以 `<remote>/<name>`（remote 優先 `origin`，否則第一個 remote）上已合併的最新 `vX.Y.Z` 作為比較基準；值傳入步驟 1 的 `BRANCH_ARG` |
 
 ## 工作流程
 

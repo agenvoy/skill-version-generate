@@ -46,14 +46,14 @@ graph TB
         V2 -->|Yes| V3[gh api user<br/>optional]
     end
     subgraph Detect[01 Version Detection]
-        D1[git fetch --tags --force] --> D2{Has origin?}
+        D1[git fetch --tags --force] --> D2{Has remote?<br/>origin, else first}
         D2 -->|Yes| B1{--branch given?}
         B1 -->|Yes| B2[BASE_BRANCH = given]
         B1 -->|No| B3[BASE_BRANCH = main, else master]
-        B2 --> B4{origin/BASE_BRANCH exists?}
+        B2 --> B4{REMOTE/BASE_BRANCH exists?}
         B3 --> B4
         B4 -->|No| BAbort[Abort]
-        B4 -->|Yes| D3[Latest tag merged<br/>into origin/BASE_BRANCH]
+        B4 -->|Yes| D3[Latest tag merged<br/>into REMOTE/BASE_BRANCH]
         D2 -->|No| B5{--branch given?}
         B5 -->|Yes| BAbort
         B5 -->|No| D4[Latest local tag]
@@ -144,7 +144,7 @@ sequenceDiagram
     alt Missing
         Skill-->>User: Abort
     else Present
-        Skill->>Git: Fetch tags, pick base tag on origin/BASE_BRANCH
+        Skill->>Git: Fetch tags, pick base tag on REMOTE/BASE_BRANCH
         Skill->>Git: git diff $LATEST_TAG..HEAD
         Skill->>Git: git log $LATEST_TAG..HEAD
         Skill->>Skill: Reconcile, classify, compute version

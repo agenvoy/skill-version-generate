@@ -60,7 +60,7 @@ gh auth login
 依序執行：
 
 1. 驗證 `git config user.name`／`user.email`
-2. 抓取遠端 tag，取已合併進比較分支的最新 `vX.Y.Z`：`origin/<--branch>`，未指定時依序為遠端 `main`、`master`（無 remote 時用本地 tag，無 tag 時為 `v0.0.0`）
+2. 抓取遠端 tag，取已合併進比較分支的最新 `vX.Y.Z`：`<remote>/<--branch>`（remote 優先 `origin`，否則第一個 `git remote`），未指定時依序為遠端 `main`、`master`（無 remote 時用本地 tag，無 tag 時為 `v0.0.0`）
 3. 以 `git diff $LATEST_TAG..HEAD` 淨差異決定條目，commit log 只提供 hash、作者與 PR
 4. 分類標籤並計算新版號
 5. 產出 `.doc/version-generate/<NEW_VERSION>.md`
@@ -107,7 +107,7 @@ Adds an OAuth2 login path and hardens session handling.
 /version-generate --branch develop
 ```
 
-以 `origin/develop` 上已合併的最新 tag 作為基準。該分支在遠端不存在，或無 `origin` remote 卻指定 `--branch` 時中止。
+以 `<remote>/develop` 上已合併的最新 tag 作為基準。該分支在遠端不存在，或沒有任何 remote 卻指定 `--branch` 時中止。
 
 ### Pre-release 撤回合併
 
@@ -220,7 +220,7 @@ subject 不符 Conventional 格式時，直接依淨 diff 內容歸類。
 | 情境 | 結果 |
 |------|------|
 | `git config user.name`／`user.email` 缺失 | 步驟 0 中止，不產出任何檔案 |
-| `--branch` 指定的分支（未指定時為 `main`／`master`）在 `origin` 不存在 | 步驟 1 中止 |
-| 無 `origin` remote 卻指定 `--branch` | 步驟 1 中止 |
+| `--branch` 指定的分支（未指定時為 `main`／`master`）在 remote 不存在 | 步驟 1 中止 |
+| 沒有任何 remote 卻指定 `--branch` | 步驟 1 中止 |
 | BREAKING 缺少 Migration 內容 | 中止並要求補充 |
 | 自 tag 後無提交或淨 diff 為空 | 跳過生成 |
