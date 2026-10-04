@@ -39,6 +39,8 @@ description: 從最新的 git tag 到 HEAD 生成結構化變更日誌並推薦�
 - `.doc/version-generate/<NEW_VERSION>.md` — 完整 changelog（含 frontmatter）
 - `.doc/version-generate/CHANGELOG.md` — 主索引（prepend 最新版本）
 
+寫入前讀本 skill 的 `CHANGELOG.md`（非產物主索引）定位差異：「破壞性變更」全部項目逐項比對專案既有產物，命中即直接修改；回應中列出命中項與改動。
+
 ### 版本映射（SemVer）
 
 | 偵測到的標籤 | 版本影響 |
@@ -50,3 +52,12 @@ description: 從最新的 git tag 到 HEAD 生成結構化變更日誌並推薦�
 
 ### 執行順序
 步驟 0 → 1 → 2 → 3 → 4 → 5，任一階段前置條件未達即中止，不產出殘缺文件。
+
+### 本 skill 的 CHANGELOG 維護
+
+修改本 skill 的 `SKILL.md` 或 `scripts/` 時，同一次改動內：
+
+1. 更新本 skill 的 `CHANGELOG.md` 的「最新改動」日期
+2. 本次含移除行為或需既有產物端處理的變更 → 寫進「破壞性變更」（一項一行、新者在上）；新增與修正不記錄。不寫版號
+
+**為何：** 讀完整規範（本檔＋`scripts/`）即得最新規範；本 skill 的 `CHANGELOG.md` 只負責快速定位既有產物與最新規範的差異，命中即直接修改。只記破壞性變更，檔案不隨改動無限增長，落後多次的專案也能一次看完必須處理的項目；新增與修正的結果已在現行規範內，重跑即自動取得。
