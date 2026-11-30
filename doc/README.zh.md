@@ -1,3 +1,5 @@
+最後更新：2026-11-30
+
 > [!NOTE]
 > 此 README 由 [SKILL](https://github.com/agenvoy/skill-readme-generate) 生成，英文版請參閱 [這裡](../README.md)。<br>
 > 此 skill 的實作內容全由 agent 生成，開發者僅針對 input / output 進行調整。
@@ -14,7 +16,7 @@
 
 ***
 
-> Agent Skill，具備淨差異 changelog、SemVer 自動升版與可追溯發版資訊
+> Agent Skill changelog 與 release note 產生器，具備淨差異條目、版本號自動升級與可追溯發版資訊
 
 ## 目錄
 
@@ -39,7 +41,7 @@
 ```mermaid
 graph TB
     A[使用者呼叫 /version-generate] --> B[SKILL.md 核心契約]
-    B --> C[scripts/ 分步規則]
+    B --> C[references/ 分步規則]
     C --> D[git config / tag / diff / log]
     D --> E[.doc/version-generate/vX.Y.Z.md]
     D --> F[.doc/version-generate/CHANGELOG.md]

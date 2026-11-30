@@ -17,13 +17,13 @@ description: 從最新的 git tag 到 HEAD 生成結構化變更日誌並推薦�
 
 | 階段 | 內容 | 實作細節 |
 |---|---|---|
-| 0 | 發版者驗證（git config 缺失即中止） | [scripts/00-validate-releaser.md](./scripts/00-validate-releaser.md) |
-| 1 | 版本偵測（比較分支上的最新標籤 + remote URL） | [scripts/01-detect-version.md](./scripts/01-detect-version.md) |
-| 2 | 收集變更（`git diff` 淨差異優先，commit 為溯源） | [scripts/02-collect-changes.md](./scripts/02-collect-changes.md) |
-| 3 | 分類標籤與版本升級規則 | [scripts/03-classify-and-bump.md](./scripts/03-classify-and-bump.md) |
-| 4 | 產出 `.doc/version-generate/NEW_VERSION.md`（frontmatter + 追溯） | [scripts/04-output-template.md](./scripts/04-output-template.md) |
-| 5 | 更新 `.doc/version-generate/CHANGELOG.md` 主索引 | [scripts/05-update-index.md](./scripts/05-update-index.md) |
-| ∞ | 分類規則與邊界案例 | [scripts/06-rules-and-edge-cases.md](./scripts/06-rules-and-edge-cases.md) |
+| 0 | 發版者驗證（git config 缺失即中止） | [references/00-validate-releaser.md](./references/00-validate-releaser.md) |
+| 1 | 版本偵測（比較分支上的最新標籤 + remote URL） | [references/01-detect-version.md](./references/01-detect-version.md) |
+| 2 | 收集變更（`git diff` 淨差異優先，commit 為溯源） | [references/02-collect-changes.md](./references/02-collect-changes.md) |
+| 3 | 分類標籤與版本升級規則 | [references/03-classify-and-bump.md](./references/03-classify-and-bump.md) |
+| 4 | 產出 `.doc/version-generate/NEW_VERSION.md`（frontmatter + 追溯） | [references/04-output-template.md](./references/04-output-template.md) |
+| 5 | 更新 `.doc/version-generate/CHANGELOG.md` 主索引 | [references/05-update-index.md](./references/05-update-index.md) |
+| ∞ | 分類規則與邊界案例 | [references/06-rules-and-edge-cases.md](./references/06-rules-and-edge-cases.md) |
 
 ## 核心契約
 
@@ -55,9 +55,9 @@ description: 從最新的 git tag 到 HEAD 生成結構化變更日誌並推薦�
 
 ### 本 skill 的 CHANGELOG 維護
 
-修改本 skill 的 `SKILL.md` 或 `scripts/` 時，同一次改動內：
+修改本 skill 的 `SKILL.md` 或 `references/` 時，同一次改動內：
 
 1. 更新本 skill 的 `CHANGELOG.md` 的「最新改動」日期
 2. 本次含移除行為或需既有產物端處理的變更 → 寫進「破壞性變更」（一項一行、新者在上）；新增與修正不記錄。不寫版號
 
-**為何：** 讀完整規範（本檔＋`scripts/`）即得最新規範；本 skill 的 `CHANGELOG.md` 只負責快速定位既有產物與最新規範的差異，命中即直接修改。只記破壞性變更，檔案不隨改動無限增長，落後多次的專案也能一次看完必須處理的項目；新增與修正的結果已在現行規範內，重跑即自動取得。
+**為何：** 讀完整規範（本檔＋`references/`）即得最新規範；本 skill 的 `CHANGELOG.md` 只負責快速定位既有產物與最新規範的差異，命中即直接修改。只記破壞性變更，檔案不隨改動無限增長，落後多次的專案也能一次看完必須處理的項目；新增與修正的結果已在現行規範內，重跑即自動取得。

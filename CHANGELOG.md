@@ -1,8 +1,8 @@
 # Changelog
 
-完整規範以 `SKILL.md` 與 `scripts/` 為準（＝最新規範）；本檔只用於快速定位目標專案既有產物（`.doc/version-generate/vA.B.C.md` 與 `.doc/version-generate/CHANGELOG.md` 主索引）與最新規範的差異，命中即直接修改產物。
+完整規範以 `SKILL.md` 與 `references/` 為準（＝最新規範）；本檔只用於快速定位目標專案既有產物（`.doc/version-generate/vA.B.C.md` 與 `.doc/version-generate/CHANGELOG.md` 主索引）與最新規範的差異，命中即直接修改產物。
 
-最新改動：2026-10-05
+最新改動：2026-11-30
 
 ## 破壞性變更
 

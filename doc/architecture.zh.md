@@ -1,5 +1,7 @@
 # version-generate - 架構
 
+最後更新：2026-11-30
+
 > 返回 [README](./README.zh.md)
 
 ## 概覽
@@ -23,7 +25,7 @@ graph TB
 
 ## Module: SKILL.md（核心契約）
 
-定義條目來源（淨差異）、硬性前置條件、輸出位置與 SemVer 映射；各步驟細節以相對連結指向 `scripts/`。
+定義條目來源（淨差異）、硬性前置條件、輸出位置與 SemVer 映射；各步驟細節以相對連結指向 `references/`。
 
 ```mermaid
 graph LR
@@ -33,7 +35,7 @@ graph LR
         C --> D[SemVer 映射]
         D --> E[執行順序 0 → 5<br/>任一失敗即中止]
     end
-    E --> Scripts[scripts/00–06]
+    E --> Scripts[references/00–06]
 ```
 
 ## Module: 發版者驗證與版本偵測（00、01）
@@ -134,7 +136,7 @@ graph TB
 sequenceDiagram
     participant User as 使用者
     participant Agent as Agent Harness
-    participant Skill as SKILL.md + scripts/
+    participant Skill as SKILL.md + references/
     participant Git
     participant FS as .doc/version-generate/
 
@@ -153,6 +155,7 @@ sequenceDiagram
         else BREAKING 缺 Migration
             Skill-->>User: 中止並要求補充
         else 正常
+            Skill->>FS: 依 skill CHANGELOG.md 修正既有產物
             Skill->>FS: 寫入 vX.Y.Z.md
             opt type 不為 none
                 Skill->>FS: prepend CHANGELOG.md

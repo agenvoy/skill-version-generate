@@ -1,5 +1,7 @@
 # version-generate - 技術文件
 
+最後更新：2026-11-30
+
 > 返回 [README](./README.zh.md)
 
 ## 前置需求
@@ -25,10 +27,10 @@ git clone https://github.com/agenvoy/skill-version-generate.git \
 
 ```bash
 ls <skills-dir>/version-generate/SKILL.md
-ls <skills-dir>/version-generate/scripts/
+ls <skills-dir>/version-generate/references/
 ```
 
-兩個路徑都必須存在；`SKILL.md` 以相對連結引用 `scripts/` 下的分步規則。
+兩個路徑都必須存在；`SKILL.md` 以相對連結引用 `references/` 下的分步規則。
 
 ## 設定
 
@@ -99,7 +101,7 @@ Adds an OAuth2 login path and hardens session handling.
 - `pkg/auth/` — FEAT
 ```
 
-完整範本（含 `<details>` 中文翻譯區塊、Breaking Changes 與 footer）見 `scripts/04-output-template.md`。
+完整範本（含 `<details>` 中文翻譯區塊、Breaking Changes 與 footer）見 `references/04-output-template.md`。
 
 ### 指定比較分支
 
@@ -125,6 +127,13 @@ git push --delete origin v0.12.0
 ```
 
 上一個 tag 已公開被引用時不適用，仍升 MAJOR 並寫 Migration。
+
+### 既有產物自我修復
+
+每次執行寫入前，先讀本 skill 根目錄的 `CHANGELOG.md`，把「破壞性變更」逐項比對目標專案既有的 `.doc/version-generate/vA.B.C.md` 與主索引，命中就直接改成最新規範，並在回應中列出命中項與改動。落後多版的專案一次就能補齊，例如：
+
+- 移除舊版 `### Version Mapping (SemVer)` 表格
+- 把 `.doc/vA.B.C.md` 或根目錄的版本檔搬進 `.doc/version-generate/`
 
 ## 設定參考
 
@@ -197,6 +206,14 @@ subject 不符 Conventional 格式時，直接依淨 diff 內容歸類。
 | 無 PR | `Add OAuth2 login flow (@alice) [a3f9c2d]` |
 | 最小 | `Add OAuth2 login flow [a3f9c2d]` |
 | 多 commit 合併 | `Add OAuth2 login flow (#142, @alice) [a3f9c2d, b8e4d1f]` |
+
+主句超過約 25 個英文字，或串起三個以上事實時，改成「短主句 + 4 空白縮排子項」，一個子項一個事實。`(#PR, @author) [hash]` 只放在主句，翻譯維持相同結構，索引統計只數主句。
+
+```markdown
+- Add manual human verification to `fetch_page` (@pardnchiu) [5e34c416, dd72e5d1]
+    - Ask the user whether to verify manually when a headed fetch hits a challenge
+    - Open a browser window and wait up to 5 minutes
+```
 
 ### 區段規則
 

@@ -101,6 +101,35 @@ Summary 是「主軸層」，回答「這版在做什麼方向」，**不是**�
 ❌ `Migrate module namespace to agenvoy [11977f2]` + `Restore the project namespace to pardnchiu [0ffc2db]` — 兩條淨差異為零，皆不該存在
 ❌ `Add Cloudflare Worker landing site [11977f2]` — 該站台在同區間內已被刪除，最終不存在
 
+### 長條目切子項
+
+條目主句只寫「做了什麼」，一行讀完；細節（條件、範圍、數值、例外）超過一個子句時，改成「短主句 + 子項」，一個子項一個事實。判斷訊號：主句超過約 25 個英文字、或用 `:`／`;`／逗號串起三個以上的事實。
+
+| 規則 | 內容 |
+|---|---|
+| 主句 | 動詞開頭的一句短句，尾綴 `(#PR, @author) [hash]` 只放在主句 |
+| 子項 | 4 空白縮排的 `-`，不帶 hash、不重複主句 |
+| 翻譯 | `<details>` 內維持相同的主句／子項結構與順序 |
+| 計數 | 子項不算條目；索引統計只數主句 |
+
+❌ 單句串接：
+
+```markdown
+- Add manual human verification to `fetch_page`: when a headed fetch hits a challenge, the user is asked whether to verify manually; enabling it opens a browser window and waits up to 5 minutes, declining skips the URL as 403, and closing the window ends the wait at once (@pardnchiu) [5e34c416, dd72e5d1]
+```
+
+✅ 主句 + 子項：
+
+```markdown
+- Add manual human verification to `fetch_page` (@pardnchiu) [5e34c416, dd72e5d1]
+    - Ask the user whether to verify manually when a headed fetch hits a challenge
+    - Open a browser window and wait up to 5 minutes
+    - Skip the URL as 403 when declined
+    - End the wait at once when the window is closed
+```
+
+**為何：** 長單句要讀者自己拆分號與逗號才能找到單一事實，掃讀時只看得到開頭；主句承擔「變了什麼」，子項承擔「細節」，與 Summary → Changes → Scope 的密度遞減一致。
+
 ## Scope 撰寫規範（強制）
 
 `## Scope` 段內容**一律英文**，**不附中文翻譯區塊**。每行格式：

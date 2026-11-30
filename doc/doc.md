@@ -1,5 +1,7 @@
 # version-generate - Documentation
 
+Last updated: 2026-11-30
+
 > Back to [README](../README.md)
 
 ## Prerequisites
@@ -25,10 +27,10 @@ git clone https://github.com/agenvoy/skill-version-generate.git \
 
 ```bash
 ls <skills-dir>/version-generate/SKILL.md
-ls <skills-dir>/version-generate/scripts/
+ls <skills-dir>/version-generate/references/
 ```
 
-Both paths must exist; `SKILL.md` links to the step rules under `scripts/` by relative path.
+Both paths must exist; `SKILL.md` links to the step rules under `references/` by relative path.
 
 ## Configuration
 
@@ -99,7 +101,7 @@ Adds an OAuth2 login path and hardens session handling.
 - `pkg/auth/` — FEAT
 ```
 
-The full template, including the `<details>` translation blocks, Breaking Changes, and footer, lives in `scripts/04-output-template.md`.
+The full template, including the `<details>` translation blocks, Breaking Changes, and footer, lives in `references/04-output-template.md`.
 
 ### Compare Against Another Branch
 
@@ -125,6 +127,13 @@ git push --delete origin v0.12.0
 ```
 
 This does not apply when the previous tag is already public and referenced; the release still bumps MAJOR with migration guidance.
+
+### Self-Repair of Existing Docs
+
+Before writing, every run reads the skill's own root `CHANGELOG.md` and checks each "Breaking changes" item against the target project's existing `.doc/version-generate/vA.B.C.md` files and index, fixes every hit in place to match the current spec, and lists the hits and edits in its response. A project several releases behind catches up in one run, for example:
+
+- Removing the legacy `### Version Mapping (SemVer)` table
+- Moving `.doc/vA.B.C.md` or root-level version files into `.doc/version-generate/`
 
 ## Configuration Reference
 
@@ -197,6 +206,14 @@ Subjects that do not match the Conventional format are classified directly from 
 | No PR | `Add OAuth2 login flow (@alice) [a3f9c2d]` |
 | Minimal | `Add OAuth2 login flow [a3f9c2d]` |
 | Merged commits | `Add OAuth2 login flow (#142, @alice) [a3f9c2d, b8e4d1f]` |
+
+When a main sentence exceeds about 25 words or chains three or more facts, split it into a short main sentence plus 4-space indented sub-items, one fact each. The `(#PR, @author) [hash]` suffix stays on the main sentence, the translation keeps the same structure, and index counts include main sentences only.
+
+```markdown
+- Add manual human verification to `fetch_page` (@pardnchiu) [5e34c416, dd72e5d1]
+    - Ask the user whether to verify manually when a headed fetch hits a challenge
+    - Open a browser window and wait up to 5 minutes
+```
 
 ### Section Rules
 

@@ -1,5 +1,7 @@
 # version-generate - Architecture
 
+Last updated: 2026-11-30
+
 > Back to [README](../README.md)
 
 ## Overview
@@ -23,7 +25,7 @@ graph TB
 
 ## Module: SKILL.md (Core Contract)
 
-Defines the entry source (net diff), hard prerequisites, output locations, and SemVer mapping; step details are linked from `scripts/` by relative path.
+Defines the entry source (net diff), hard prerequisites, output locations, and SemVer mapping; step details are linked from `references/` by relative path.
 
 ```mermaid
 graph LR
@@ -33,7 +35,7 @@ graph LR
         C --> D[SemVer mapping]
         D --> E[Run steps 0 → 5<br/>abort on any failure]
     end
-    E --> Scripts[scripts/00–06]
+    E --> Scripts[references/00–06]
 ```
 
 ## Module: Releaser Validation and Version Detection (00, 01)
@@ -134,7 +136,7 @@ graph TB
 sequenceDiagram
     participant User
     participant Agent as Agent Harness
-    participant Skill as SKILL.md + scripts/
+    participant Skill as SKILL.md + references/
     participant Git
     participant FS as .doc/version-generate/
 
@@ -153,6 +155,7 @@ sequenceDiagram
         else BREAKING without migration
             Skill-->>User: Abort and request migration
         else Normal
+            Skill->>FS: Fix existing docs per skill CHANGELOG.md
             Skill->>FS: Write vX.Y.Z.md
             opt type is not none
                 Skill->>FS: Prepend CHANGELOG.md
