@@ -1,6 +1,6 @@
 # version-generate - Documentation
 
-Last updated: 2026-11-30
+Last updated: 2026-12-07
 
 > Back to [README](../README.md)
 
@@ -241,3 +241,7 @@ Counts only bump-relevant tags, ordered `breaking → feat → fix → update �
 | `--branch` given without any git remote | Step 1 aborts |
 | BREAKING without migration content | Aborts and asks for it |
 | No commits or empty net diff since the tag | Generation skipped |
+
+***
+
+©️ 2026 [Pardn Chiu (邱敬幃)](https://www.linkedin.com/in/pardnchiu)

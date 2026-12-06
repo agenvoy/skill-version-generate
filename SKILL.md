@@ -7,6 +7,8 @@ description: 從最新的 git tag 到 HEAD 生成結構化變更日誌並推薦�
 
 從最新的 git tag 到 HEAD 生成 `.doc/version-generate/vA.B.C.md` 變更日誌（含 frontmatter 與可追溯欄位），同步維護 `.doc/version-generate/CHANGELOG.md` 主索引。
 
+`{skill_dir}` 為本 `SKILL.md` 所在目錄的絕對路徑，依當前執行環境實際載入位置代入。
+
 ## 參數
 
 | 參數 | 格式 | 預設 | 行為 |
@@ -17,13 +19,13 @@ description: 從最新的 git tag 到 HEAD 生成結構化變更日誌並推薦�
 
 | 階段 | 內容 | 實作細節 |
 |---|---|---|
-| 0 | 發版者驗證（git config 缺失即中止） | [references/00-validate-releaser.md](./references/00-validate-releaser.md) |
-| 1 | 版本偵測（比較分支上的最新標籤 + remote URL） | [references/01-detect-version.md](./references/01-detect-version.md) |
-| 2 | 收集變更（`git diff` 淨差異優先，commit 為溯源） | [references/02-collect-changes.md](./references/02-collect-changes.md) |
-| 3 | 分類標籤與版本升級規則 | [references/03-classify-and-bump.md](./references/03-classify-and-bump.md) |
-| 4 | 產出 `.doc/version-generate/NEW_VERSION.md`（frontmatter + 追溯） | [references/04-output-template.md](./references/04-output-template.md) |
-| 5 | 更新 `.doc/version-generate/CHANGELOG.md` 主索引 | [references/05-update-index.md](./references/05-update-index.md) |
-| ∞ | 分類規則與邊界案例 | [references/06-rules-and-edge-cases.md](./references/06-rules-and-edge-cases.md) |
+| 0 | 發版者驗證（git config 缺失即中止） | [{skill_dir}/references/00-validate-releaser.md](./references/00-validate-releaser.md) |
+| 1 | 版本偵測（比較分支上的最新標籤 + remote URL） | [{skill_dir}/references/01-detect-version.md](./references/01-detect-version.md) |
+| 2 | 收集變更（`git diff` 淨差異優先，commit 為溯源） | [{skill_dir}/references/02-collect-changes.md](./references/02-collect-changes.md) |
+| 3 | 分類標籤與版本升級規則 | [{skill_dir}/references/03-classify-and-bump.md](./references/03-classify-and-bump.md) |
+| 4 | 產出 `.doc/version-generate/NEW_VERSION.md`（frontmatter + 追溯） | [{skill_dir}/references/04-output-template.md](./references/04-output-template.md) |
+| 5 | 更新 `.doc/version-generate/CHANGELOG.md` 主索引 | [{skill_dir}/references/05-update-index.md](./references/05-update-index.md) |
+| ∞ | 分類規則與邊界案例 | [{skill_dir}/references/06-rules-and-edge-cases.md](./references/06-rules-and-edge-cases.md) |
 
 ## 核心契約
 

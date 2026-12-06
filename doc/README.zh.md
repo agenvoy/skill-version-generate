@@ -1,7 +1,7 @@
-最後更新：2026-11-30
+最後更新：2026-12-07
 
 > [!NOTE]
-> 此 README 由 [SKILL](https://github.com/agenvoy/skill-readme-generate) 生成，英文版請參閱 [這裡](../README.md)。<br>
+> 此 README 由 [SKILL](https://github.com/agenvoy/skill-readme-generate) 生成。<br>
 > 此 skill 的實作內容全由 agent 生成，開發者僅針對 input / output 進行調整。
 
 ***
@@ -14,6 +14,10 @@
 <a href="../LICENSE"><img src="https://img.shields.io/github/license/agenvoy/skill-version-generate?include_prereleases&style=for-the-badge" alt="License"></a>
 </p>
 
+<p align="center">
+<a href="../README.md">English</a> · <strong>繁體中文</strong> · <a href="./README.ja.md">日本語</a> · <a href="./README.ko.md">한국어</a>
+</p>
+
 ***
 
 > Agent Skill changelog 與 release note 產生器，具備淨差異條目、版本號自動升級與可追溯發版資訊
@@ -23,6 +27,7 @@
 - [功能特點](#功能特點)
 - [架構](#架構)
 - [授權](#授權)
+- [Author](#author)
 
 ## 功能特點
 
@@ -50,3 +55,15 @@ graph TB
 ## 授權
 
 本專案採用 [MIT LICENSE](../LICENSE)。
+
+## Author
+
+Just [open an issue](https://github.com/agenvoy/skill-version-generate/issues/new) to share an idea.
+
+<a href="https://github.com/agenvoy/skill-version-generate/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=agenvoy/skill-version-generate&cache_bust=2026-12-07" alt="skill-version-generate contributors" />
+</a>
+
+***
+
+©️ 2026 [Pardn Chiu (邱敬幃)](https://www.linkedin.com/in/pardnchiu)

@@ -1,6 +1,6 @@
 # version-generate - 技術文件
 
-最後更新：2026-11-30
+最後更新：2026-12-07
 
 > 返回 [README](./README.zh.md)
 
@@ -241,3 +241,7 @@ subject 不符 Conventional 格式時，直接依淨 diff 內容歸類。
 | 沒有任何 remote 卻指定 `--branch` | 步驟 1 中止 |
 | BREAKING 缺少 Migration 內容 | 中止並要求補充 |
 | 自 tag 後無提交或淨 diff 為空 | 跳過生成 |
+
+***
+
+©️ 2026 [Pardn Chiu (邱敬幃)](https://www.linkedin.com/in/pardnchiu)

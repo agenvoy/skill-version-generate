@@ -1,6 +1,6 @@
 # version-generate - 架構
 
-最後更新：2026-11-30
+最後更新：2026-12-07
 
 > 返回 [README](./README.zh.md)
 
@@ -181,3 +181,7 @@ stateDiagram-v2
     Cleanup --> [*]: 提醒刪除 tag
     Default --> [*]: 依預設規則升版
 ```
+
+***
+
+©️ 2026 [Pardn Chiu (邱敬幃)](https://www.linkedin.com/in/pardnchiu)
