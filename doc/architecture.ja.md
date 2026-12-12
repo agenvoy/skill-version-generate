@@ -181,7 +181,3 @@ stateDiagram-v2
     Cleanup --> [*]: タグ削除を通知
     Default --> [*]: デフォルト規則でバンプ
 ```
-
-***
-
-©️ 2026 [Pardn Chiu (邱敬幃)](https://www.linkedin.com/in/pardnchiu)

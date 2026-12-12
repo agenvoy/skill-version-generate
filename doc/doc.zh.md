@@ -210,7 +210,7 @@ subject 不符 Conventional 格式時，直接依淨 diff 內容歸類。
 主句超過約 25 個英文字，或串起三個以上事實時，改成「短主句 + 4 空白縮排子項」，一個子項一個事實。`(#PR, @author) [hash]` 只放在主句，翻譯維持相同結構，索引統計只數主句。
 
 ```markdown
-- Add manual human verification to `fetch_page` (@pardnchiu) [5e34c416, dd72e5d1]
+- Add manual human verification to `fetch_page` (@janedoe) [5e34c416, dd72e5d1]
     - Ask the user whether to verify manually when a headed fetch hits a challenge
     - Open a browser window and wait up to 5 minutes
 ```
@@ -241,7 +241,3 @@ subject 不符 Conventional 格式時，直接依淨 diff 內容歸類。
 | 沒有任何 remote 卻指定 `--branch` | 步驟 1 中止 |
 | BREAKING 缺少 Migration 內容 | 中止並要求補充 |
 | 自 tag 後無提交或淨 diff 為空 | 跳過生成 |
-
-***
-
-©️ 2026 [Pardn Chiu (邱敬幃)](https://www.linkedin.com/in/pardnchiu)

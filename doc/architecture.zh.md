@@ -181,7 +181,3 @@ stateDiagram-v2
     Cleanup --> [*]: 提醒刪除 tag
     Default --> [*]: 依預設規則升版
 ```
-
-***
-
-©️ 2026 [Pardn Chiu (邱敬幃)](https://www.linkedin.com/in/pardnchiu)

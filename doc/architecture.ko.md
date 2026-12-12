@@ -181,7 +181,3 @@ stateDiagram-v2
     Cleanup --> [*]: 태그 삭제 안내
     Default --> [*]: 기본 규칙으로 버전 증가
 ```
-
-***
-
-©️ 2026 [Pardn Chiu (邱敬幃)](https://www.linkedin.com/in/pardnchiu)

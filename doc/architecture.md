@@ -181,7 +181,3 @@ stateDiagram-v2
     Cleanup --> [*]: Remind to delete tag
     Default --> [*]: Bump by default rules
 ```
-
-***
-
-©️ 2026 [Pardn Chiu (邱敬幃)](https://www.linkedin.com/in/pardnchiu)

@@ -115,13 +115,13 @@ Summary 是「主軸層」，回答「這版在做什麼方向」，**不是**�
 ❌ 單句串接：
 
 ```markdown
-- Add manual human verification to `fetch_page`: when a headed fetch hits a challenge, the user is asked whether to verify manually; enabling it opens a browser window and waits up to 5 minutes, declining skips the URL as 403, and closing the window ends the wait at once (@pardnchiu) [5e34c416, dd72e5d1]
+- Add manual human verification to `fetch_page`: when a headed fetch hits a challenge, the user is asked whether to verify manually; enabling it opens a browser window and waits up to 5 minutes, declining skips the URL as 403, and closing the window ends the wait at once (@janedoe) [5e34c416, dd72e5d1]
 ```
 
 ✅ 主句 + 子項：
 
 ```markdown
-- Add manual human verification to `fetch_page` (@pardnchiu) [5e34c416, dd72e5d1]
+- Add manual human verification to `fetch_page` (@janedoe) [5e34c416, dd72e5d1]
     - Ask the user whether to verify manually when a headed fetch hits a challenge
     - Open a browser window and wait up to 5 minutes
     - Skip the URL as 403 when declined
@@ -162,11 +162,11 @@ date: 2026-04-25
 type: minor
 breaking: false
 released_by:
-  name: Pardn Chiu
-  email: chiuchingwei@gmail.com
-  github: "@pardnchiu"
+  name: Jane Doe
+  email: jane@example.com
+  github: "@janedoe"
 contributors:
-  - Pardn Chiu <chiuchingwei@gmail.com>
+  - Jane Doe <jane@example.com>
 co_authors:
   - Claude <noreply@anthropic.com>
 compare: https://github.com/pardnchiu/skill-version-generate/compare/v1.2.3...v1.3.0

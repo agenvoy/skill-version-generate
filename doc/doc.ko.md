@@ -210,7 +210,7 @@ Conventional 형식에 맞지 않는 제목은 순 차이에서 직접 분류합
 주 문장이 약 25단어를 넘거나 3개 이상의 사실을 연결할 때는 짧은 주 문장 + 4칸 들여쓰기 하위 항목(항목당 1개 사실)으로 나눕니다. `(#PR, @author) [hash]` 접미사는 주 문장에만 남기고 번역도 동일 구조를 유지하며 인덱스 카운트는 주 문장만 포함합니다.
 
 ```markdown
-- Add manual human verification to `fetch_page` (@pardnchiu) [5e34c416, dd72e5d1]
+- Add manual human verification to `fetch_page` (@janedoe) [5e34c416, dd72e5d1]
     - Ask the user whether to verify manually when a headed fetch hits a challenge
     - Open a browser window and wait up to 5 minutes
 ```
@@ -241,7 +241,3 @@ Conventional 형식에 맞지 않는 제목은 순 차이에서 직접 분류합
 | git 원격 없이 `--branch` 지정 | Step 1에서 중단 |
 | BREAKING에 마이그레이션 내용 누락 | 중단 후 입력 요청 |
 | 태그 이후 커밋 없음 또는 순 차이가 비어 있음 | 생성 건너뜀 |
-
-***
-
-©️ 2026 [Pardn Chiu (邱敬幃)](https://www.linkedin.com/in/pardnchiu)

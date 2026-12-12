@@ -210,7 +210,7 @@ Subjects that do not match the Conventional format are classified directly from 
 When a main sentence exceeds about 25 words or chains three or more facts, split it into a short main sentence plus 4-space indented sub-items, one fact each. The `(#PR, @author) [hash]` suffix stays on the main sentence, the translation keeps the same structure, and index counts include main sentences only.
 
 ```markdown
-- Add manual human verification to `fetch_page` (@pardnchiu) [5e34c416, dd72e5d1]
+- Add manual human verification to `fetch_page` (@janedoe) [5e34c416, dd72e5d1]
     - Ask the user whether to verify manually when a headed fetch hits a challenge
     - Open a browser window and wait up to 5 minutes
 ```
@@ -241,7 +241,3 @@ Counts only bump-relevant tags, ordered `breaking → feat → fix → update �
 | `--branch` given without any git remote | Step 1 aborts |
 | BREAKING without migration content | Aborts and asks for it |
 | No commits or empty net diff since the tag | Generation skipped |
-
-***
-
-©️ 2026 [Pardn Chiu (邱敬幃)](https://www.linkedin.com/in/pardnchiu)

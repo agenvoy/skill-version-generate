@@ -210,7 +210,7 @@ Conventional 形式に一致しない件名は、ネット差分から直接分�
 主文が約 25 語を超える場合、または 3 つ以上の事実を連結する場合は、短い主文＋4 スペースインデントの子項目（1 項目 1 事実）に分割します。`(#PR, @author) [hash]` は主文にのみ残し、翻訳でも同じ構造を維持し、インデックスの集計には主文のみを数えます。
 
 ```markdown
-- Add manual human verification to `fetch_page` (@pardnchiu) [5e34c416, dd72e5d1]
+- Add manual human verification to `fetch_page` (@janedoe) [5e34c416, dd72e5d1]
     - Ask the user whether to verify manually when a headed fetch hits a challenge
     - Open a browser window and wait up to 5 minutes
 ```
@@ -241,7 +241,3 @@ Conventional 形式に一致しない件名は、ネット差分から直接分�
 | git リモートなしで `--branch` を指定 | Step 1 で中止 |
 | BREAKING に移行ガイドがない | 中止して追記を要求 |
 | タグ以降コミットなし、またはネット差分が空 | 生成をスキップ |
-
-***
-
-©️ 2026 [Pardn Chiu (邱敬幃)](https://www.linkedin.com/in/pardnchiu)
